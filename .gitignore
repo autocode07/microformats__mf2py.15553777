@@ -1,0 +1,13 @@
+.DS_Store
+*.swp
+*.pyc
+.idea/
+.eggs/
+build/
+dist/
+local/
+mf2py.egg-info/
+nbproject/
+venv/
+*~
+poetry.lock
