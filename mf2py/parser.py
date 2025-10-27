@@ -231,13 +231,13 @@ class Parser(object):
             # an h-* class
             if simple_value is not None:
                 if isinstance(simple_value, dict):
+                    microformat["value"] = simple_value
+                else:
                     # for e-* properties, the simple value will be
                     # {"html":..., "value":...}  which we should fold
                     # into the microformat object
                     # details: https://github.com/microformats/mf2py/issues/35
                     microformat.update(simple_value)
-                else:
-                    microformat["value"] = simple_value
 
             return microformat
 
