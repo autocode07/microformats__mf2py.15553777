@@ -497,21 +497,6 @@ class Parser(object):
         else:
             self.__parsed__["debug"]["markup parser"] = "unknown"
 
-    def to_dict(self, filter_by_type=None):
-        """Get a dictionary version of the parsed microformat document.
-
-        Args:
-          filter_by_type (string, optional): only include top-level items of
-            the given h-* type. Defaults to None.
-
-        Returns:
-            dict: representation of the parsed microformats document
-        """
-        if filter_by_type is None:
-            return self.__parsed__
-        else:
-            return [x for x in self.__parsed__["items"] if filter_by_type in x["type"]]
-
     def to_json(self, pretty_print=False, filter_by_type=None):
         """Get a json-encoding string version of the parsed microformats document
 
