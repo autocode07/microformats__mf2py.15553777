@@ -7,23 +7,10 @@ from .datetime_helpers import DATETIME_RE, TIME_RE, normalize_datetime
 from .dom_helpers import get_attr, get_img_src_alt, get_textContent, try_urljoin
 
 
-def text(el, base_url=""):
+def text(el, base_url=''):
     """Process p-* properties"""
-
-    # handle value-class-pattern
-    prop_value = value_class_pattern.text(el)
-    if prop_value is not None:
-        return prop_value
-
-    prop_value = get_attr(el, "title", check_name=("abbr", "link"))
-    if prop_value is None:
-        prop_value = get_attr(el, "value", check_name=("data", "input"))
-    if prop_value is None:
-        prop_value = get_attr(el, "alt", check_name=("img", "area"))
-    if prop_value is None:
-        prop_value = get_textContent(el, replace_img=True, base_url=base_url)
-
-    return prop_value
+    """TODO: Implement this function"""
+    pass
 
 
 def url(el, base_url=""):
