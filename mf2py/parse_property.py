@@ -94,9 +94,22 @@ def datetime(el, default_date=None):
     )
 
 
-def embedded(el, base_url=""):
+def embedded(el, base_url=''):
     """Process e-* properties"""
+    
+    # handle value-class-pattern
+    prop_value = value_class_pattern.text(el)
+    if prop_value is not None:
+        return {
+            'html': prop_value,
+            'value': prop_value
+        }
+    
+    # get the inner HTML and text content
+    html_content = ''.join(str(child) for child in el.children) if hasattr(el, 'children') else str(el)
+    text_content = get_textContent(el, replace_img=True, base_url=base_url)
+    
     return {
-        "html": el.decode_contents().strip(),  # secret bs4 method to get innerHTML
-        "value": get_textContent(el, replace_img=True, base_url=base_url),
+        'html': html_content,
+        'value': text_content
     }
