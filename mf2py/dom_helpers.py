@@ -66,8 +66,7 @@ def get_children(node):
 def get_descendents(node):
     """An iterator over the all children tags (descendants) of this tag"""
     for desc in node.descendants:
-        if isinstance(desc, bs4.Tag) and desc.name != "template":
-            yield desc
+        pass
 
 
 def get_textContent(el, replace_img=False, img_to_src=True, base_url=""):
