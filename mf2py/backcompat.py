@@ -123,19 +123,40 @@ def _make_rels_rule(old_rels, new_classes, html_parser):
 
 def _get_rules(old_root, html_parser):
     """for given mf1 root get the rules as a list of functions to act on children"""
-
-    class_rules = [
-        _make_classes_rule(old_classes.split(), new_classes)
-        for old_classes, new_classes in _CLASSIC_MAP[old_root]
-        .get("properties", {})
-        .items()
-    ]
-    rel_rules = [
-        _make_rels_rule(old_rels.split(), new_classes, html_parser)
-        for old_rels, new_classes in _CLASSIC_MAP[old_root].get("rels", {}).items()
-    ]
-
-    return class_rules + rel_rules
+    rules = []
+    
+    if old_root not in _CLASSIC_MAP:
+        return rules
+    
+    root_rules = _CLASSIC_MAP[old_root]
+    
+    # Handle classes rules
+    if "classes" in root_rules:
+        for old_classes, new_classes in root_rules["classes"].items():
+            # old_classes might be a single class or multiple classes separated by spaces
+            old_class_list = old_classes.split()
+            # new_classes might be a string or list
+            if isinstance(new_classes, str):
+                new_class_list = [new_classes]
+            else:
+                new_class_list = new_classes
+            
+            rules.append(_make_classes_rule(old_class_list, new_class_list))
+    
+    # Handle rels rules  
+    if "rels" in root_rules:
+        for old_rels, new_classes in root_rules["rels"].items():
+            # old_rels might be a single rel or multiple rels separated by spaces
+            old_rel_list = old_rels.split()
+            # new_classes might be a string or list
+            if isinstance(new_classes, str):
+                new_class_list = [new_classes]
+            else:
+                new_class_list = new_classes
+                
+            rules.append(_make_rels_rule(old_rel_list, new_class_list, html_parser))
+    
+    return rules
 
 
 def root(classes):
