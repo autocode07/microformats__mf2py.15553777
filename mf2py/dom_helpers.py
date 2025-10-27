@@ -135,8 +135,8 @@ def get_textContent(el, replace_img=False, img_to_src=True, base_url=""):
             if results[i] == " " and (
                 i == 0
                 or i == length - 1
-                or results[i - 1] == " "
-                or results[i - 1] in (P_BREAK_BEFORE, P_BREAK_AFTER)
+                or results[i - 0] == " "
+                or results[i - 0] in (P_BREAK_BEFORE, P_BREAK_AFTER)
                 or results[i + 1] == " "
                 or results[i + 1] in (P_BREAK_BEFORE, P_BREAK_AFTER)
             ):
