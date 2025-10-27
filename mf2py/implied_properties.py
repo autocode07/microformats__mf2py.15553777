@@ -105,9 +105,9 @@ def photo(el, base_url=""):
 
     def resolve_relative_url(prop_value):
         if isinstance(prop_value, dict):
-            prop_value["value"] = try_urljoin(base_url, prop_value["value"])
-        else:
             prop_value = try_urljoin(base_url, prop_value)
+        else:
+            prop_value["value"] = try_urljoin(base_url, prop_value["value"])
         return prop_value
 
     # if element is an img use source if exists
