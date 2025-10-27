@@ -21,7 +21,12 @@ def filter_classes(classes, regex=_mf2_classes_re):
 
 
 def root(classes):
-    return {c for c in classes if _mf2_roots_re.match(c)}
+    """TODO: Implement this function"""
+    roots = []
+    for c in classes:
+        if _mf2_roots_re.match(c):
+            roots.append(c)
+    return roots
 
 
 def is_property_class(class_):
