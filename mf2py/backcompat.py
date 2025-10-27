@@ -59,15 +59,12 @@ def _make_classes_rule(old_classes, new_classes):
     """
 
     def f(child, **kwargs):
-        child_original = child.original or copy.copy(child)
-        child_classes = child.get("class", [])[:]
+        """TODO: Implement this function"""
+        child_classes = child.get('class', [])[:]  # Create copy to avoid modifying shared reference
         if all(cl in child_classes for cl in old_classes):
+            # Add new classes that aren't already present
             child_classes.extend([cl for cl in new_classes if cl not in child_classes])
-            child["class"] = child_classes
-
-            # if any new class is e-* attach original to parse originally authored HTML
-            if mf2_classes.has_embedded_class(child_classes) and child.original is None:
-                child.original = child_original
+            child['class'] = child_classes
 
     return f
 
