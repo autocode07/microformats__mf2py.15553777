@@ -58,9 +58,6 @@ def get_img_src_alt(img, base_url=""):
 
 def get_children(node):
     """An iterator over the immediate children tags of this tag"""
-    for child in node.children:
-        if isinstance(child, bs4.Tag) and child.name != "template":
-            yield child
 
 
 def get_descendents(node):
