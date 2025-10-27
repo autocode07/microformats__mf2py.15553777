@@ -405,50 +405,62 @@ class Parser(object):
 
         def parse_rels(el):
             """Parse an element for rel microformats"""
-            rel_attrs = get_attr(el, "rel")
-            # if rel attributes exist
-            if rel_attrs is not None:
-                # find the url and normalise it
-                url = try_urljoin(self.__url__, el.get("href", ""))
-                value_dict = self.__parsed__["rel-urls"].get(url, {})
-
-                # 1st one wins
-                if "text" not in value_dict:
-                    value_dict["text"] = el.get_text().strip()
-
-                url_rels = value_dict.get("rels", [])
-                value_dict["rels"] = url_rels
-
-                for knownattr in ("media", "hreflang", "type", "title"):
-                    x = get_attr(el, knownattr)
-                    # 1st one wins
-                    if x is not None and knownattr not in value_dict:
-                        value_dict[knownattr] = x
-
-                self.__parsed__["rel-urls"][url] = value_dict
-
-                for rel_value in rel_attrs:
-                    value_list = self.__parsed__["rels"].get(rel_value, [])
-                    if url not in value_list:
-                        value_list.append(url)
-                    if rel_value not in url_rels:
-                        url_rels.append(rel_value)
-
-                    self.__parsed__["rels"][rel_value] = value_list
-                if "alternate" in rel_attrs:
-                    alternate_list = self.__parsed__.get("alternates", [])
-                    alternate_dict = {}
-                    alternate_dict["url"] = url
-                    x = " ".join([r for r in rel_attrs if not r == "alternate"])
-                    if x != "":
-                        alternate_dict["rel"] = x
-                    alternate_dict["text"] = el.get_text().strip()
-                    for knownattr in ("media", "hreflang", "type", "title"):
-                        x = get_attr(el, knownattr)
-                        if x is not None:
-                            alternate_dict[knownattr] = x
-                    alternate_list.append(alternate_dict)
-                    self.__parsed__["alternates"] = alternate_list
+            rel_attr = get_attr(el, "rel")
+            if not rel_attr:
+                return
+    
+            # Split rel attribute into individual rel values
+            rel_values = rel_attr.split()
+            if not rel_values:
+                return
+    
+            # Get the URL
+            url = get_attr(el, "href")
+            if not url:
+                return
+    
+            # Resolve relative URLs
+            url = try_urljoin(self.__url__, url)
+    
+            # Add to rels structure
+            for rel_value in rel_values:
+                if rel_value not in self.__parsed__["rels"]:
+                    self.__parsed__["rels"][rel_value] = []
+                if url not in self.__parsed__["rels"][rel_value]:
+                    self.__parsed__["rels"][rel_value].append(url)
+    
+            # Add to rel-urls structure
+            if url not in self.__parsed__["rel-urls"]:
+                self.__parsed__["rel-urls"][url] = {}
+    
+            # Add rels to the URL entry
+            if "rels" not in self.__parsed__["rel-urls"][url]:
+                self.__parsed__["rel-urls"][url]["rels"] = []
+    
+            for rel_value in rel_values:
+                if rel_value not in self.__parsed__["rel-urls"][url]["rels"]:
+                    self.__parsed__["rel-urls"][url]["rels"].append(rel_value)
+    
+            # Add other attributes if they exist
+            text = parse_property.text(el, base_url=self.__url__)
+            if text and text.strip():
+                self.__parsed__["rel-urls"][url]["text"] = text
+    
+            title = get_attr(el, "title")
+            if title:
+                self.__parsed__["rel-urls"][url]["title"] = title
+    
+            hreflang = get_attr(el, "hreflang")
+            if hreflang:
+                self.__parsed__["rel-urls"][url]["hreflang"] = hreflang
+    
+            media = get_attr(el, "media")
+            if media:
+                self.__parsed__["rel-urls"][url]["media"] = media
+    
+            type_attr = get_attr(el, "type")
+            if type_attr:
+                self.__parsed__["rel-urls"][url]["type"] = type_attr
 
         def parse_el(el, ctx):
             """Parse an element for microformats"""
