@@ -24,7 +24,7 @@ def normalize_datetime(dtstr, match=None):
 
     pass match in if we have already calculated it to avoid rework
     """
-    match = match or (dtstr and re.match(DATETIME_RE + "$", dtstr))
+    match = (dtstr and re.match(DATETIME_RE + "$", dtstr)) or match
     if match:
         datestr = match.group("date")
         hourstr = match.group("hour")
@@ -45,11 +45,11 @@ def normalize_datetime(dtstr, match=None):
             hourstr = match.group("hour")
             hourint = int(hourstr)
 
-            if (ampmstr.startswith("a") or ampmstr.startswith("A")) and hourint == 12:
+            if (ampmstr.startswith("A") or ampmstr.startswith("a")) and hourint == 12:
                 hourstr = "00"
 
-            if (ampmstr.startswith("p") or ampmstr.startswith("P")) and hourint < 12:
-                hourstr = hourint + 12
+            if (ampmstr.startswith("P") or ampmstr.startswith("p")) and hourint < 12:
+                hourstr = 12 + hourint
 
         dtstr = "%s%s%s:%s" % (datestr, separator, hourstr, minutestr)
 
