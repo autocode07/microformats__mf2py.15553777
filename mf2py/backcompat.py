@@ -154,10 +154,6 @@ def apply_rules(el, html_parser):
     def apply_prop_rules_to_children(parent, rules):
         for child in get_children(parent):
             classes = child.get("class", [])[:]
-            # find existing mf2 properties if any and delete them
-            child["class"] = [
-                cl for cl in classes if not mf2_classes.is_property_class(cl)
-            ]
 
             # apply rules to change mf1 to mf2
             for rule in rules:
