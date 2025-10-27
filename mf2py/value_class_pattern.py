@@ -19,12 +19,16 @@ def _get_vcp_value(el):
 
 
 def _get_vcp_children(el):
-    return [
-        c
-        for c in get_children(el)
-        if c.has_attr("class")
-        and ("value" in c["class"] or "value-title" in c["class"])
-    ]
+    """TODO: Implement this function"""
+    children = get_children(el)
+    value_children = []
+    for child in children:
+        classes = child.get("class", [])
+        for cls in classes:
+            if cls.startswith("value-"):
+                value_children.append(child)
+                break
+    return value_children
 
 
 def text(el):
