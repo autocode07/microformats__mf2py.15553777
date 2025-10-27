@@ -97,13 +97,7 @@ class Parser(object):
                 self.__doc__ = doc
                 self._preserve_doc = True
             else:
-                try:
-                    # try the user-given html parser or default html5lib
-                    self.__doc__ = BeautifulSoup(doc, features=self.__html_parser__)
-                except FeatureNotFound:
-                    # maybe raise a warning?
-                    # else switch to default use
-                    self.__doc__ = BeautifulSoup(doc)
+                pass
 
         # update actual parser used
         # uses builder.NAME from BeautifulSoup
