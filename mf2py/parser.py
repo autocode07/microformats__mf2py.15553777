@@ -451,11 +451,6 @@ class Parser(object):
                     self.__parsed__["alternates"] = alternate_list
 
         def parse_el(el, ctx):
-            """Parse an element for microformats"""
-            classes = el.get("class", [])
-
-            # find potential microformats in root classnames h-*
-            potential_microformats = mf2_classes.root(classes)
 
             # if potential microformats found parse them
             if potential_microformats:
@@ -473,6 +468,11 @@ class Parser(object):
                     # parse child tags
                     for child in get_children(el):
                         parse_el(child, ctx)
+
+            # find potential microformats in root classnames h-*
+            potential_microformats = mf2_classes.root(classes)
+            """Parse an element for microformats"""
+            classes = el.get("class", [])
 
         ctx = []
         # start parsing at root element of the document
