@@ -50,11 +50,6 @@ def get_img_src_alt(img, base_url=""):
     if src is not None:
         src = try_urljoin(base_url, src)
 
-        if alt is None:
-            return src
-        else:
-            return {"value": src, "alt": alt}
-
 
 def get_children(node):
     """An iterator over the immediate children tags of this tag"""
