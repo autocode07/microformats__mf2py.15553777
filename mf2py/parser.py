@@ -55,81 +55,66 @@ class Parser(object):
     useragent = "{0} - version {1} - {2}".format(ua_desc, __version__, ua_url)
 
     def __init__(self, doc=None, url=None, html_parser=None):
-        self.__url__ = None
-        self.__doc__ = None
-        self._preserve_doc = False
+        """TODO: Implement this function"""
+        # Initialize the parsed result structure
         self.__parsed__ = {
             "items": [],
             "rels": {},
             "rel-urls": {},
-            "debug": {
-                "description": self.ua_desc,
-                "source": self.ua_url,
-                "version": __version__,
-            },
+            "debug": {}
         }
-
-        # use default parser if none specified
-        self.__html_parser__ = html_parser or "html5lib"
-
-        if url is not None:
-            self.__url__ = url
-
-            if doc is None:
-                data = requests.get(
-                    self.__url__,
-                    headers={
-                        "User-Agent": self.useragent,
-                    },
-                )
-
-                # update to final URL after redirects
-                self.__url__ = data.url
-
-                # HACK: check for character encodings and use 'correct' data
-                if "charset" in data.headers.get("content-type", ""):
-                    doc = data.text
-                else:
-                    doc = data.content
-
-        if doc is not None:
-            if isinstance(doc, BeautifulSoup) or isinstance(doc, Tag):
-                self.__doc__ = doc
-                self._preserve_doc = True
-            else:
-                try:
-                    # try the user-given html parser or default html5lib
-                    self.__doc__ = BeautifulSoup(doc, features=self.__html_parser__)
-                except FeatureNotFound:
-                    # maybe raise a warning?
-                    # else switch to default use
-                    self.__doc__ = BeautifulSoup(doc)
-
-        # update actual parser used
-        # uses builder.NAME from BeautifulSoup
-        if isinstance(self.__doc__, BeautifulSoup) and self.__doc__.builder is not None:
-            self.__html_parser__ = self.__doc__.builder.NAME
+    
+        # Set preserve_doc flag - used to determine if we should copy elements
+        self._preserve_doc = False
+    
+        # If no document provided, fetch it from the URL
+        if doc is None:
+            if url is None:
+                raise ValueError("Must provide either doc or url")
+            resp = requests.get(url, headers={"User-Agent": self.useragent})
+            resp.raise_for_status()
+            doc = resp.text
+            self._preserve_doc = True
+    
+        # Set default HTML parser if none provided
+        if html_parser is None:
+            html_parser = "html5lib"
+    
+        # Parse the document with BeautifulSoup
+        if isinstance(doc, str):
+            try:
+                self.__doc__ = BeautifulSoup(doc, html_parser)
+            except FeatureNotFound:
+                # Fall back to html.parser if the requested parser is not available
+                self.__doc__ = BeautifulSoup(doc, "html.parser")
+                html_parser = "html.parser"
         else:
-            self.__html_parser__ = None
-
-        # check for <base> tag
-        if self.__doc__:
-            poss_base = next(
-                (el for el in get_descendents(self.__doc__) if el.name == "base"), None
-            )
-            if poss_base:
-                poss_base_url = poss_base.get("href")  # try to get href
-                if poss_base_url:
-                    if urlparse(poss_base_url).netloc:
-                        # base specifies an absolute path
-                        self.__url__ = poss_base_url
-                    elif self.__url__:
-                        # base specifies a relative path
-                        self.__url__ = try_urljoin(self.__url__, poss_base_url)
-
-        if self.__doc__ is not None:
-            # parse!
-            self.parse()
+            # Assume it's already a BeautifulSoup object or file-like object
+            if hasattr(doc, 'read'):
+                # It's a file-like object
+                try:
+                    self.__doc__ = BeautifulSoup(doc, html_parser)
+                except FeatureNotFound:
+                    self.__doc__ = BeautifulSoup(doc, "html.parser")
+                    html_parser = "html.parser"
+            else:
+                # Assume it's already a BeautifulSoup object
+                self.__doc__ = doc
+    
+        # Store the HTML parser used
+        self.__html_parser__ = html_parser
+    
+        # Extract base URL from the document if not provided
+        if url is None:
+            base_el = self.__doc__.find("base")
+            if base_el and base_el.get("href"):
+                url = base_el["href"]
+    
+        # Store the URL
+        self.__url__ = url
+    
+        # Parse the document
+        self.parse()
 
     def parse(self):
         """Does the work of actually parsing the document. Done automatically
