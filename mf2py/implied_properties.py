@@ -8,7 +8,7 @@ from .dom_helpers import (
 )
 
 
-def name(el, base_url=""):
+def name(el, base_url=''):
     """Find an implied name property
 
     Args:
@@ -17,60 +17,13 @@ def name(el, base_url=""):
     Returns:
       string: the implied name value
     """
-
-    def non_empty(val):
-        """If alt or title is empty, we don't want to use it as the implied
-        name"""
-        return val is not None and val != ""
-
-    # if image or area use alt text if not empty
-    prop_value = get_attr(el, "alt", check_name=("img", "area"))
-    if non_empty(prop_value):
+    # if element is img, area, or abbr, use alt attribute
+    prop_value = get_attr(el, "alt", check_name=("img", "area", "abbr"))
+    if prop_value is not None:
         return prop_value
-
-    # if abbreviation use the title if not empty
-    prop_value = get_attr(el, "title", check_name="abbr")
-    if non_empty(prop_value):
-        return prop_value
-
-    # find candidate child or grandchild
-    poss_child = None
-    children = list(get_children(el))
-    if len(children) == 1:
-        poss_child = children[0]
-
-        # ignore if mf2 root
-        if mf2_classes.root(poss_child.get("class", [])):
-            poss_child = None
-
-        # if it is not img, area, abbr then find grandchild
-        if poss_child and poss_child.name not in ("img", "area", "abbr"):
-            grandchildren = list(get_children(poss_child))
-            # if only one grandchild
-            if len(grandchildren) == 1:
-                poss_child = grandchildren[0]
-                # if it is not img, area, abbr or is mf2 root then no possible child
-                if poss_child.name not in ("img", "area", "abbr") or mf2_classes.root(
-                    poss_child.get("class", [])
-                ):
-                    poss_child = None
-
-    # if a possible child was found
-    if poss_child is not None:
-        # use alt if possible child is img or area
-        prop_value = get_attr(poss_child, "alt", check_name=("img", "area"))
-        if non_empty(prop_value):
-            return prop_value
-
-        # use title if possible child is abbr
-        prop_value = get_attr(poss_child, "title", check_name="abbr")
-        if non_empty(prop_value):
-            return prop_value
-
-    # use text if all else fails
-    # replace images with alt but not with src in implied name
-    # proposal: https://github.com/microformats/microformats2-parsing/issues/35#issuecomment-393615508
-    return get_textContent(el, replace_img=True, img_to_src=False, base_url=base_url)
+    
+    # otherwise use text content
+    return get_textContent(el)
 
 
 def photo(el, base_url=""):
