@@ -116,7 +116,6 @@ def _make_rels_rule(old_rels, new_classes, html_parser):
                 child_classes.extend(
                     [cl for cl in new_classes if cl not in child_classes]
                 )
-                child["class"] = child_classes
 
     return f
 
