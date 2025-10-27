@@ -80,49 +80,57 @@ def get_textContent(el, replace_img=False, img_to_src=True, base_url=""):
     PRE_BEFORE = 2
     PRE_AFTER = 3
 
-    def text_collection(el, replace_img=False, img_to_src=True, base_url=""):
-        # returns array of strings or integers
-
-        items = []
-
-        # drops the tags defined above and comments
-        if el.name in DROP_TAGS or isinstance(el, Comment):
-            items = []
-
-        elif isinstance(el, NavigableString):
-            value = el
-            # replace \t \n \r by space
-            value = _whitespace_to_space_regex.sub(" ", value)
-            # replace multiple spaces with one space
-            items = [_reduce_spaces_regex.sub(" ", value)]
-
-        # don't do anything special for PRE-formatted tags defined above
-        elif el.name in PRE_TAGS:
-            items = [PRE_BEFORE, el.get_text(), PRE_AFTER]
-
-        elif el.name == "img" and replace_img:
-            value = el.get("alt")
-            if value is None and img_to_src:
-                value = el.get("src")
-                if value is not None:
-                    value = try_urljoin(base_url, value)
-
-            if value is not None:
-                items = [" ", value, " "]
-
-        elif el.name == "br":
-            items = ["\n"]
-
-        else:
+    def text_collection(el, replace_img=False, img_to_src=True, base_url=''):
+        """Recursively collect text content from an element"""
+        if isinstance(el, NavigableString):
+            if isinstance(el, Comment):
+                return
+        
+            text = str(el)
+            # Check if we're inside a pre tag by looking at parents
+            in_pre = any(parent.name in PRE_TAGS for parent in el.parents if isinstance(parent, Tag))
+        
+            if not in_pre:
+                # Replace whitespace with spaces and reduce multiple spaces
+                text = _whitespace_to_space_regex.sub(" ", text)
+                text = _reduce_spaces_regex.sub(" ", text)
+        
+            if text:
+                yield text
+    
+        elif isinstance(el, Tag):
+            if el.name in DROP_TAGS:
+                return
+        
+            # Handle img tags
+            if el.name == "img" and replace_img:
+                img_content = get_img_src_alt(el, base_url)
+                if img_content:
+                    if isinstance(img_content, dict):
+                        # Has alt text
+                        yield img_content["alt"]
+                    elif img_to_src:
+                        # Use src
+                        yield img_content
+                return
+        
+            # Add paragraph breaks for block elements
+            is_block = el.name in ("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "article", "section")
+            is_pre = el.name in PRE_TAGS
+        
+            if is_block:
+                yield P_BREAK_BEFORE
+            elif is_pre:
+                yield PRE_BEFORE
+        
+            # Recursively process children
             for child in el.children:
-                child_items = text_collection(child, replace_img, img_to_src, base_url)
-                items.extend(child_items)
-
-            if el.name == "p":
-                items = [P_BREAK_BEFORE] + items
-                items.append(P_BREAK_AFTER)
-
-        return items
+                yield from text_collection(child, replace_img, img_to_src, base_url)
+        
+            if is_block:
+                yield P_BREAK_AFTER
+            elif is_pre:
+                yield PRE_AFTER
 
     results = [
         t for t in text_collection(el, replace_img, img_to_src, base_url) if t != ""
